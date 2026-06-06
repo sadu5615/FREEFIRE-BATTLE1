@@ -2651,9 +2651,14 @@ function respondToTerms(termsMsgId, agree){
 
 // ─── CHAT ───
 function openChat(challengeId, otherTeam){
-  _activeChatChallengeId=challengeId;
+  var isSameChat=(_activeChatChallengeId===challengeId);
+  // Only stop the old listener and clear messages when switching to a DIFFERENT chat
+  if(!isSameChat){
+    if(_activeChatChallengeId) window.stopListenChat(_activeChatChallengeId);
+    document.getElementById('chat-msgs').innerHTML='';
+    _activeChatChallengeId=challengeId;
+  }
   document.getElementById('chat-modal').style.display='flex';
-  document.getElementById('chat-msgs').innerHTML='';
   // Set header info
   var headerInfo=document.getElementById('chat-header-info');
   if(headerInfo)headerInfo.textContent='vs '+escapeHtml(otherTeam||'—');
@@ -2677,13 +2682,16 @@ function openChat(challengeId, otherTeam){
   // Online status
   var onlineEl=document.getElementById('chat-online-status');
   if(onlineEl)onlineEl.style.display='block';
-  window.listenChat(challengeId, function(msgs){
-    renderChatMsgs(msgs);
-  });
+  // Only attach a new listener when opening a DIFFERENT challenge (not on reopen)
+  if(!isSameChat){
+    window.listenChat(challengeId, function(msgs){
+      renderChatMsgs(msgs);
+    });
+  }
 }
 
 function closeChat(){
-  if(_activeChatChallengeId){ window.stopListenChat(_activeChatChallengeId); _activeChatChallengeId=null; }
+  // Only hide the modal — do NOT stop the listener, do NOT clear messages, do NOT touch any data
   document.getElementById('chat-modal').style.display='none';
 }
 
